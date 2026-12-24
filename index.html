@@ -1,0 +1,236 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16353f"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet"><title>내 차계부</title><style>
+:root{--ok:#1b7f3b;--bad:#c62828;--warn:#b45309;--bg:#eef1f0;--card:#fff;--ink:#16252b;--sub:#5b6c72;--deep:#16353f;--hi:#f2b705;--line:#d3dbd9}
+:root{color-scheme:light}:root[data-theme=dark]{--ok:#5fd17f;--bad:#ff6b6b;--warn:#f59e0b;--bg:#0f1b20;--card:#18282f;--ink:#e8eeec;--sub:#9db0b5;--line:#2c424a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0 auto;max-width:560px;padding:12px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:var(--deep);color:#fff;border-radius:14px;padding:16px}
+#odo{font-size:2.4rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--hi)}
+button,.btn{font:inherit;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:11px;background:var(--card);color:var(--ink);cursor:pointer;text-align:center}
+.pri{background:var(--hi);color:#16252b;border-color:var(--hi)}
+.row{display:flex;gap:8px;margin:10px 0}.row>*{flex:1;min-width:0}
+input,select,textarea{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+label{display:block;margin-top:8px;color:var(--sub);font-size:.9rem}
+.rec{background:var(--card);border-left:5px solid var(--deep);border-radius:8px;padding:10px 12px;margin:8px 0;cursor:pointer}
+.rec div{display:flex;justify-content:space-between;gap:8px}small{color:var(--sub)}
+summary{font-weight:800;font-size:1.1rem;padding:10px 0;cursor:pointer}dialog{width:min(540px,96vw);border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:14px}
+body{padding-bottom:calc(150px + env(safe-area-inset-bottom))}header{position:relative}
+#theme{position:absolute;top:10px;right:10px;padding:6px 10px;background:transparent;border:0;font-size:1.4rem}
+nav{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:auto;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;border-radius:0;padding:16px 4px;color:var(--sub)}nav button[aria-current=page]{color:var(--ink);box-shadow:inset 0 3px 0 var(--hi)}
+#plus{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(76px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;padding:0;font-size:2rem;box-shadow:0 4px 12px #0006}#plus[hidden]{display:none}
+#car{position:absolute;right:12px;top:52px;margin:0;width:118px;text-align:center;color:#fff;cursor:pointer}
+#car svg,#car img{display:block;width:100%;height:62px;object-fit:cover;border-radius:8px}#car [hidden]{display:none}
+#car b{background:var(--hi);color:#16252b;border-radius:5px;padding:0 6px}
+#alert a{color:#fff}#alert div{display:block;background:#d64545;color:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-weight:700;text-decoration:none}
+#carname{display:none!important}
+#car{width:132px!important}#car svg,#car img{height:80px!important}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:6px}.bar i{display:block;height:100%;border-radius:3px}
+#alert button{display:block;width:100%;background:#b45309;color:#fff;border:0;margin-bottom:8px;text-align:left}
+#bkok{position:absolute;right:12px;top:138px;width:132px;text-align:center;color:#5fd17f;font-weight:700;font-size:.85rem}
+#alert div button{display:block;width:100%;margin:8px 0 0;background:#fff;color:#b91c1c;border:0;text-align:center;padding:8px}
+#with:not(:empty){display:inline-block;margin-top:10px;padding:6px 16px;border-radius:99px;background:linear-gradient(90deg,#0f766e,#2563eb);color:#fff;font:1.1rem Jua,system-ui,sans-serif;box-shadow:0 3px 10px #0005}
+#with b{color:#ffe066;font-weight:400;font-size:1.45rem;padding:0 2px}
+
+nav button{font-family:system-ui,"Malgun Gothic",sans-serif;font-size:1.02rem}
+</style></head><body>
+<div id="alert" role="alert"></div><header><button id="theme"></button><div id="bkok" hidden>✓ 백업 최신</div><div>현재 주행거리 (숫자를 눌러 수정)</div><div id="odo">0 km</div><div id="sum"></div><select id="carsel" aria-label="차량 선택" style="width:auto;max-width:60%;margin-top:6px"></select><div id="with"></div><label id="car" title="내 차 사진 넣기"><svg id="carsvg" viewBox="0 0 120 60" aria-hidden="true"><path d="M8 44V30l12-3 16-15h48l20 17 10 4v11z" fill="#dce6e8"/><path d="M38 17h20v11H27zm26 0h18l13 11H64z" fill="#16353f"/><circle cx="32" cy="45" r="9" fill="#0f1b20" stroke="#dce6e8" stroke-width="3"/><circle cx="92" cy="45" r="9" fill="#0f1b20" stroke="#dce6e8" stroke-width="3"/></svg><img id="carimg" alt="내 차 사진" hidden><span id="carname"></span><input id="carfile" type="file" accept="image/*" hidden></label>
+</header>
+<p id="msg" role="status"></p>
+<section id="t0"><form id="find" class="row"><input id="q" type="search" placeholder="항목, 정비소, 날짜, 메모"><button style="flex:0 0 80px">검색</button></form><div id="list"></div></section>
+<section id="t1" hidden><small>주기는 참고값입니다. 항목을 누르면 수정할 수 있습니다.</small><div id="mlist"></div><div class="row"><button id="mnew">정비 항목 추가</button></div></section>
+<section id="t2" hidden>
+<details><summary>자동차검사 (현재 차량)</summary><form id="vform"><label>검사 만료일<input id="vdate" type="date"></label><label>만료 며칠 전부터 알림<input id="vdays" type="number" min="0"></label><div class="row"><button class="pri">검사 저장</button></div></form></details>
+<details><summary>자동차보험 (현재 차량)</summary><form id="iform"><label>보험회사<input id="ico"></label><label>만기일<input id="idate" type="date"></label><label>보험료(원)<input id="ifee" type="number" min="0"></label><label>전화번호<input id="itel" type="tel"></label><label>만기 며칠 전부터 알림<input id="idays" type="number" min="0"></label><div class="row"><button class="pri">보험 저장</button></div></form></details><details><summary>명세서 인식 (Gemini API 키)</summary><label>Gemini API 키<input id="key" type="password" autocomplete="off"></label><label>모델 이름<input id="model"></label><div class="row"><button class="pri" id="sok">설정 저장</button></div></details><div class="row"><button id="cadd">차량 추가</button><button id="cedit">차량 수정</button><button id="cdel">현재 차량 삭제</button></div><div class="row"><button id="folder">자동 백업 폴더 선택</button></div><p id="bk"></p><div class="row"><button id="exp">백업 저장</button><label class="btn" style="margin:0;font-size:1rem">백업 불러오기<input id="imp" type="file" accept=".json" hidden></label></div></section>
+<button id="plus" class="pri" aria-label="정비내역 추가">+</button>
+<nav><button data-t="0">🧾 정비내역</button><button data-t="1">🔧 필수정비목록</button><button data-t="2">⚙️ 설정</button></nav>
+<dialog id="cdlg"><form id="cform"><label>차량 이름<input id="cname" required></label><label>차량번호<input id="cplate"></label><label>출고일<input id="csince" type="date"></label><label>연료<select id="cfuel"><option>LPG</option><option>휘발유</option><option>경유</option><option>하이브리드</option><option>전기</option></select></label><div class="row"><button type="button" id="ccancel">취소</button><button class="pri">추가</button></div></form></dialog>
+<dialog id="ndlg"><form id="nform"><b id="nname"></b><label>다음 검사 만료일<input id="ndate" type="date" required></label><div class="row"><button type="button" id="ncancel">취소</button><button class="pri">저장</button></div></form></dialog>
+<dialog id="rdlg"><form id="rform"><b id="rname"></b><label>새 만기일<input id="rdate" type="date" required></label><label>보험회사<input id="rco"></label><label>보험료(원)<input id="rfee" type="number" min="0"></label><label>전화번호<input id="rtel" type="tel"></label><div class="row"><button type="button" id="rcancel">취소</button><button class="pri">저장</button></div></form></dialog>
+<dialog id="adlg"><div class="row"><button id="manual">직접 입력</button><label class="btn pri" style="margin:0;color:#16252b;font-size:1rem">명세서 촬영<input id="photo" type="file" accept="image/*" hidden></label></div><div class="row"><button id="aclose">닫기</button></div></dialog>
+<dialog id="dlg"><form id="form">
+<label>날짜<input id="date" type="date" required></label>
+<label>주행거리(km)<input id="km" type="number" min="0" inputmode="numeric"></label>
+<label>정비소<input id="shop"></label>
+<label>작업 내역 (항목 / 금액)</label><div id="items"></div><select id="pick" aria-label="필수정비 목록에서 고르기"></select><div class="row"><button type="button" id="add">직접 입력 항목 추가</button></div>
+<label>총액(원)<input id="total" type="number" inputmode="numeric"></label><label>메모<textarea id="memo" rows="3"></textarea></label>
+<div class="row"><button type="button" id="del">삭제</button><button type="button" id="cancel">취소</button><button class="pri">저장</button></div></form></dialog>
+<dialog id="mdlg"><form id="mform"><label>항목 이름<input id="mname" required></label><label>교환 주기 km (0은 사용 안 함)<input id="mkm" type="number" min="0"></label><label>교환 주기 개월 (0은 사용 안 함)<input id="mmon" type="number" min="0"></label><label>내역에서 함께 찾을 단어 (선택)<input id="mkey" placeholder="예: 엔진+오일 (| 는 또는)"></label><div class="row"><button type="button" id="mcancel">취소</button><button class="pri">저장</button></div></form></dialog>
+
+<script>
+const $=id=>document.getElementById(id),load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const cars=load('chagye_cars',[{id:'',name:'올란도',fuel:'LPG'}]),cur=cars.some(c=>c.id===load('chagye_cur',''))?load('chagye_cur',''):'',me=cars.find(c=>c.id===cur),K=n=>'chagye_'+n+(cur?'_'+cur:'');
+let recs=load(K('recs'),[]),cfg=load('chagye_cfg',{key:'',model:'gemini-flash-latest'}),editing=null;
+const won=n=>(+n||0).toLocaleString('ko-KR');
+const save=()=>{try{localStorage.setItem(K('recs'),JSON.stringify(recs));autoBackup();return true}catch{alert('저장에 실패했습니다. 브라우저 저장 공간을 확인하세요.');return false}};
+const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
+const M=[['엔진오일','엔진+오일',10000,12],['오일필터','필터+오일',10000,12],['에어클리너','에어+클리너',20000,24],['에어컨필터','에어컨+필터|캐빈',10000,12],['브레이크액','브레이크+플루이드|브레이크액|브레이크+오일',40000,24],['미션오일','트랜스미션|미션+오일|밋션+오일',80000,0],['파워스티어링오일','파워+스티어링',40000,24],['냉각수','냉각|부동액',40000,24],['점화플러그','점화+플러그|스파크',60000,0],['브레이크패드','브레이크+패드',40000,0],['타이어 위치교환','타이어+위치',10000,0],['타이어 교체','타이어+교체|타이어+신품',50000,60],['배터리','배터리|축전지',0,36],['와이퍼','와이퍼',0,12]];
+let due=[],iv=load(K('iv'),{}),ml=load(K('m'),null)||M.map(([n,key,k,m])=>[n,key,...(iv[n]||[k,m])]),mi=-1;
+const saveM=()=>{localStorage.setItem(K('m'),JSON.stringify(ml));autoBackup()};
+const curKm=()=>Math.max(load(K('km'),0),0,...recs.map(r=>+r.km||0));
+function maint(){due=[];const cards=ml.map(([name,key,k,m],idx)=>{let used=0;const hot=[];
+ const last=recs.find(r=>r.items.some(i=>{const t=i.name.replace(/\s/g,'');return ((key?key+'|':'')+name).replace(/\s/g,'').split('|').filter(Boolean).some(a=>a.split('+').every(w=>t.includes(w)))}));
+ const d=el('div');d.className='rec';const a=el('div');let st='기록 없음',over=false;const info=[[k?won(k)+'km':'',m?m+'개월':''].filter(Boolean).join(' 또는 ')];
+ if(last){const left=[];
+  if(k&&last.km){const x=last.km+k-curKm();left.push(won(Math.abs(x))+'km '+(x>0?'남음':'지남'));over=x<=0;used=1-x/k;if(x<=1000)hot.push([x<=0,won(Math.abs(x))+'km '+(x>0?'남음':'지남')])}
+  if(m){const due1=new Date(last.date);const day=due1.getDate();due1.setMonth(due1.getMonth()+m);if(due1.getDate()!==day)due1.setDate(0);
+   const n=Math.ceil((due1-new Date())/864e5);left.push(Math.abs(n)+'일 '+(n>0?'남음':'지남'));over=over||n<=0;if(n<=30)hot.push([n<=0,Math.abs(n)+'일 '+(n>0?'남음':'지남')]);const from=new Date(last.date);used=Math.max(used,(new Date()-from)/(due1-from))}
+  st=over?'교환 시기':hot.length?'임박':left.length?'양호':'확인 필요';info.push('최근 '+last.date,...left)}
+ const col={'교환 시기':'var(--bad)','임박':'var(--warn)','양호':'var(--ok)'}[st];if(col)d.style.borderColor=col;
+ a.append(el('b',name),el('b',st));if(col)a.lastChild.style.color=col;d.append(a,el('small',info.join(' / ')));
+ if(hot.length)due.push({over,t:name+' ('+hot.filter(h=>h[0]===over).map(h=>h[1]).join(', ')+')'});
+ if(used>0){const bar=el('div'),f=el('i');bar.className='bar';f.style.width=Math.min(100,used*100)+'%';f.style.background=`hsl(${over?0:Math.round(120*(1-Math.min(1,used)))},70%,42%)`;bar.append(f);d.append(bar)}
+ d.tabIndex=0;d.onclick=()=>editM(idx);d.onkeydown=e=>{if(e.key==='Enter')editM(idx)};return {d,rank:['교환 시기','임박','양호','확인 필요','기록 없음'].indexOf(st),used}});
+ $('mlist').replaceChildren(...cards.sort((a,b)=>a.rank-b.rank||b.used-a.used).map(c=>c.d));alerts()}
+function editM(i){mi=i;const [n,key,k,m]=ml[i]||['','',0,0];$('mname').value=n;$('mkey').value=key;$('mkm').value=k;$('mmon').value=m;$('mdlg').showModal()}
+$('mnew').onclick=()=>editM(-1);
+$('mcancel').onclick=()=>$('mdlg').close();
+$('mform').onsubmit=e=>{e.preventDefault();const r=[$('mname').value.trim(),$('mkey').value.trim(),+$('mkm').value||0,+$('mmon').value||0];if(!r[0])return;mi<0?ml.push(r):ml[mi]=r;saveM();$('mdlg').close();maint()};
+$('plus').onclick=()=>$('adlg').showModal();$('aclose').onclick=()=>$('adlg').close();
+$('find').onsubmit=e=>{e.preventDefault();render()};$('q').onsearch=()=>render();
+$('odo').onclick=()=>{const v=prompt('지금 계기판의 주행거리(km)',curKm());if(v===null)return;const n=+v.replace(/,/g,'');if(n>=0){localStorage.setItem(K('km'),n);autoBackup();render()}};
+if(me.fuel==='LPG'&&!load(K('lpg'),0)){if(!ml.some(m=>m[0]==='LPG 연료필터'))ml.push(['LPG 연료필터','LPG+필터|연료+필터',0,0]);localStorage.setItem(K('m'),JSON.stringify(ml));localStorage.setItem(K('lpg'),1)}
+function render(){
+ recs.sort((a,b)=>b.date.localeCompare(a.date));
+ $('odo').textContent=won(curKm())+' km';maint();
+ const q=$('q').value.replace(/\s/g,'').toLowerCase();
+ const found=recs.filter(r=>[r.date,r.shop,r.memo,...r.items.map(i=>i.name)].join('').replace(/\s/g,'').toLowerCase().includes(q));
+ const y=String(new Date().getFullYear());
+ $('sum').textContent=y+'년 정비비 '+won(recs.filter(r=>r.date.startsWith(y)).reduce((s,r)=>s+(+r.total||0),0))+'원';
+ $('list').replaceChildren(...found.map(r=>{
+  const d=el('div');d.className='rec';d.tabIndex=0;
+  const a=el('div');a.append(el('b',r.items.map(i=>i.name).join(', ')||'내역 없음'),el('b',won(r.total)+'원'));
+  d.append(a,el('small',[r.date,r.km?won(r.km)+'km':'',r.shop].filter(Boolean).join(' / ')));if(r.memo){const m=el('div',r.memo);m.style.whiteSpace='pre-wrap';d.append(m)}
+  d.onclick=()=>open(r,r);d.onkeydown=e=>{if(e.key==='Enter')open(r,r)};return d}));
+ if(!found.length)$('list').append(el('p',recs.length?'검색 결과가 없습니다.':'첫 정비 내역을 입력하거나 명세서를 촬영하세요.'));
+}
+function item(i={}){const d=el('div');d.className='row';const n=el('input'),p=el('input');
+ n.value=i.name||'';n.placeholder='항목';p.type='number';p.value=i.price??'';p.placeholder='금액';p.style.maxWidth='35%';
+ p.oninput=()=>$('total').value=[...$('items').children].reduce((s,x)=>s+(+x.children[1].value||0),0);
+ const x=el('button','✕');x.type='button';x.style.flex='0 0 46px';x.setAttribute('aria-label','항목 삭제');
+ x.onclick=()=>{const v=+p.value||0;if(v)$('total').value=Math.max(0,(+$('total').value||0)-v)||'';d.remove()};
+ d.append(n,p,x);$('items').append(d);return d}
+function open(r={},old=null){editing=old;const t=new Date();t.setMinutes(t.getMinutes()-t.getTimezoneOffset());
+ $('date').value=r.date||t.toISOString().slice(0,10);$('km').value=r.km||'';$('shop').value=r.shop||'';$('memo').value=r.memo||'';$('total').value=r.total||'';
+ $('items').replaceChildren();(r.items?.length?r.items:[{}]).forEach(item);
+ $('pick').replaceChildren(new Option('필수정비 목록에서 고르기',''),...ml.map(m=>new Option(m[0])));$('del').hidden=!old;$('dlg').showModal()}
+$('manual').onclick=()=>{$('adlg').close();open()};$('add').onclick=()=>item().firstChild.focus();
+$('pick').onchange=()=>{const v=$('pick').value;if(!v)return;
+ const d=[...$('items').children].find(x=>!x.firstChild.value&&!x.children[1].value)||item();d.firstChild.value=v;$('pick').value=''};$('cancel').onclick=()=>$('dlg').close();
+$('form').onsubmit=e=>{e.preventDefault();
+ const r={date:$('date').value,km:+$('km').value||0,shop:$('shop').value,memo:$('memo').value.trim(),total:+$('total').value||0,
+ items:[...$('items').children].map(x=>({name:x.firstChild.value.trim(),price:+x.children[1].value||0})).filter(i=>i.name)};
+ editing?recs[recs.indexOf(editing)]=r:recs.push(r);if(save()){$('dlg').close();render()}};
+$('del').onclick=()=>{if(confirm('이 기록을 삭제할까요?')){recs.splice(recs.indexOf(editing),1);save();$('dlg').close();render()}};
+$('key').value=cfg.key;$('model').value=cfg.model;
+const tab=n=>{document.querySelectorAll('nav button').forEach(b=>{const on=+b.dataset.t===n;b.setAttribute('aria-current',on?'page':'false');$('t'+b.dataset.t).hidden=!on});$('plus').hidden=n===2;$('msg').textContent='';scrollTo(0,0)};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(+b.dataset.t));tab(0);
+$('sok').onclick=()=>{cfg={key:$('key').value.trim(),model:$('model').value.trim()||'gemini-flash-latest'};localStorage.setItem('chagye_cfg',JSON.stringify(cfg));$('msg').textContent='설정을 저장했습니다.'};
+async function ask(body){
+ const models=[...new Set([cfg.model,'gemini-3.5-flash-lite','gemini-3.6-flash'])];let last;
+ for(const m of models)for(let t=0;t<2;t++){
+  const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},body});
+  const j=await res.json().catch(()=>({}));if(res.ok)return j;
+  last=Error(j.error?.message||res.status);
+  if(res.status===404)break;
+  if(![429,500,503].includes(res.status))throw last;
+  $('msg').textContent='서버가 혼잡해 다시 시도하는 중입니다…';await new Promise(r=>setTimeout(r,3000));
+ }
+ throw last}
+async function shrink(f,max=2000){const b=await createImageBitmap(f),s=Math.min(1,max/Math.max(b.width,b.height)),c=el('canvas');
+ c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85).split(',')[1]}
+$('photo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('adlg').close();
+ if(!cfg.key){$('msg').textContent='설정에서 API 키를 먼저 입력하세요.';return}
+ $('msg').textContent='명세서를 읽는 중입니다…';
+ try{const j=await ask(JSON.stringify({contents:[{parts:[{inline_data:{mime_type:'image/jpeg',data:await shrink(f)}},
+  {text:'자동차 정비명세서를 읽어 JSON만 답하세요: {"date":"YYYY-MM-DD","km":숫자,"shop":"정비업체명","total":부가세 포함 총액,"items":[{"name":"작업 또는 부품","price":부품비+공임}]}. 안 보이는 값은 비우고 추측하지 마세요.'}]}],
+  generationConfig:{responseMimeType:'application/json'}}));
+    const r=JSON.parse(j.candidates[0].content.parts.map(p=>p.text||'').join(''));
+  $('msg').textContent='읽은 값을 명세서와 비교한 뒤 저장하세요.';open(r);
+ }catch(x){$('msg').textContent='읽지 못했습니다: '+x.message}};
+$('exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([data()],{type:'application/json'}));a.download='chagyebu-backup.json';a.click()};
+$('imp').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text()),d=Array.isArray(j)?j:j.recs;
+ if(j.merge){const add=j.merge.filter(r=>!recs.some(x=>x.date===r.date&&x.km===r.km));
+  if(confirm(me.name+' 차량에 '+add.length+'건을 추가할까요?')){recs.push(...add);if(j.km>load(K('km'),0))localStorage.setItem(K('km'),j.km);save();render();$('msg').textContent=add.length+'건을 가져왔습니다.'}e.target.value='';return}
+ if(j.store){if(confirm('모든 차량의 기록을 백업 내용으로 바꿀까요?'))restore(j.store);e.target.value='';return}
+ if(!Array.isArray(d)||!d.every(r=>typeof r.date==='string'&&Array.isArray(r.items)))throw 0;
+ if(confirm('현재 기록을 백업 내용으로 바꿀까요?')){recs=d;if(j.m||j.iv){ml=j.m||M.map(([n,key,k,m])=>[n,key,...(j.iv[n]||[k,m])]);saveM();localStorage.setItem(K('km'),+j.km||0)}save();render()}}catch{alert('차계부 백업 파일이 아닙니다.')}e.target.value=''};
+let th=load('chagye_theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+const paint=()=>{document.documentElement.dataset.theme=th;const b=$('theme'),t=th==='dark'?'라이트 모드로 바꾸기':'다크 모드로 바꾸기';b.textContent=th==='dark'?'☀️':'🌙';b.title=t;b.setAttribute('aria-label',t)};
+$('theme').onclick=()=>{th=th==='dark'?'light':'dark';localStorage.setItem('chagye_theme',JSON.stringify(th));paint()};paint();
+let dir=null,chain=Promise.resolve();
+const mine=()=>Object.keys(localStorage).filter(k=>k.startsWith('chagye_')&&!['chagye_cfg','chagye_theme','chagye_cur'].includes(k));
+const data=()=>JSON.stringify({store:{...Object.fromEntries(mine().map(k=>[k,localStorage.getItem(k)])),chagye_cars:JSON.stringify(cars)}});
+const restore=st=>{mine().forEach(k=>localStorage.removeItem(k));for(const[k,v]of Object.entries(st))if(k.startsWith('chagye_'))localStorage.setItem(k,v);location.reload()};
+const filled=st=>Object.entries(st).some(([k,v])=>k.startsWith('chagye_recs')&&v!=='[]');
+const FN='chagyebu-backup.json',say=t=>$('bk').textContent=t;
+const idb=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('chagye',1);o.onupgradeneeded=()=>o.result.createObjectStore('h');o.onerror=()=>no(o.error);
+ o.onsuccess=()=>{const t=o.result.transaction('h',mode),r=fn(t.objectStore('h'));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)}});
+const sig=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return t.length+':'+h};
+const bkMark=()=>{$('bkok').hidden=!(dir&&localStorage.getItem('bk_sig')===sig(data()))};
+function autoBackup(){if(!dir)return;const h=dir;$('bkok').hidden=true;chain=chain.then(async()=>{
+ const o={mode:'readwrite'};
+ if(await h.queryPermission(o)!=='granted'&&await h.requestPermission(o)!=='granted')throw Error('폴더 쓰기 권한이 없습니다');
+ const w=await(await h.getFileHandle(FN,{create:true})).createWritable();const t=data();await w.write(t);await w.close();localStorage.setItem('bk_sig',sig(t));bkMark();
+ say('자동 백업 완료: '+h.name+' 폴더, '+new Date().toLocaleString('ko-KR'));
+}).catch(e=>{const t='자동 백업 실패: '+e.message+'. 설정에서 폴더를 다시 선택하세요.';localStorage.removeItem('bk_sig');$('bkok').hidden=true;say(t);$('msg').textContent=t})}
+$('folder').onclick=async()=>{
+ if(!window.showDirectoryPicker){say('이 브라우저는 폴더 자동 저장을 지원하지 않습니다. 아래 백업 저장을 사용하세요.');return}
+ try{const h=await showDirectoryPicker({mode:'readwrite'});
+  let old=null;try{old=JSON.parse(await(await(await h.getFileHandle(FN)).getFile()).text())}catch{}
+  if(old?.store&&filled(old.store)&&!filled(JSON.parse(data()).store)){
+   if(!confirm('이 폴더의 백업을 불러올까요?'))return;
+   await idb('readwrite',st=>st.put(h,'dir')).catch(()=>{});restore(old.store);return}
+  if(!recs.length&&old?.recs?.length){
+   if(!confirm('이 폴더의 백업을 불러올까요?'))return;
+   recs=old.recs;ml=old.m||ml;localStorage.setItem(K('km'),+old.km||0);localStorage.setItem(K('m'),JSON.stringify(ml));save();render()}
+  dir=h;await idb('readwrite',st=>st.put(h,'dir')).catch(()=>{});autoBackup();
+ }catch(e){if(e.name!=='AbortError')say('폴더를 선택하지 못했습니다: '+e.message)}};
+idb('readonly',st=>st.get('dir')).then(h=>{if(h){dir=h;say('자동 백업 폴더: '+h.name);bkMark()}}).catch(()=>{});
+const showCar=u=>{if(!u)return;$('carimg').src=u;$('carimg').hidden=false;$('carsvg').setAttribute('hidden','')};
+showCar(load(K('car'),null));
+$('carfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const u='data:image/jpeg;base64,'+await shrink(f,480);localStorage.setItem(K('car'),JSON.stringify(u));showCar(u);autoBackup()}catch{$('msg').textContent='사진을 저장하지 못했습니다. 다른 사진을 선택하세요.'}};
+$('carsel').replaceChildren(...cars.map(c=>new Option([c.name,c.plate,'('+c.fuel+')'].filter(Boolean).join(' '),c.id,false,c.id===cur)));
+$('carname').append(me.name+' ',el('b',me.fuel));$('cdel').hidden=!cur;
+if(me.since){const[y,m,d]=me.since.split('-').map(Number),now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+ let years=now.getFullYear()-y;if(Date.UTC(y+years,m-1,d)>today)years--;
+ if(years>=0)$('with').replaceChildren('🚗 함께한 날 ',...(years?[el('b',years),'년 ']:[]),el('b',Math.round((today-Date.UTC(y+years,m-1,d))/864e5)),'일 💛')}
+const go=id=>{localStorage.setItem('chagye_cur',JSON.stringify(id));chain.then(()=>location.reload())};
+const saveCars=()=>{localStorage.setItem('chagye_cars',JSON.stringify(cars));autoBackup()};
+$('carsel').onchange=()=>go($('carsel').value);
+let edit=false;const dt=()=>{$('cform').querySelector?.('.pri')&&($('cform').querySelector('.pri').textContent=edit?'저장':'추가')};
+$('cedit').onclick=e=>{e.preventDefault();edit=true;dt();$('cname').value=me.name;$('cplate').value=me.plate||'';$('csince').value=me.since||'';$('cfuel').value=me.fuel;$('cdlg').showModal()};
+$('cadd').onclick=()=>{edit=false;dt();$('cform').reset();$('cdlg').showModal()};$('ccancel').onclick=()=>$('cdlg').close();
+$('cform').onsubmit=e=>{e.preventDefault();const name=$('cname').value.trim();if(!name)return;if(edit){Object.assign(me,{since:$('csince').value,name,plate:$('cplate').value.trim(),fuel:$('cfuel').value});saveCars();go(cur);return}const id=String(Date.now());cars.push({id,since:$('csince').value,name,plate:$('cplate').value.trim(),fuel:$('cfuel').value});saveCars();go(id)};
+$('cdel').onclick=()=>{if(!cur||!confirm(me.name+' 차량과 모든 기록을 삭제할까요?'))return;['recs','m','iv','km','car','lpg','ins','insp'].forEach(n=>localStorage.removeItem(K(n)));cars.splice(cars.indexOf(me),1);saveCars();go('')};
+
+const ins=load(K('ins'),{});for(const n of ['co','date','fee','tel','days'])$('i'+n).value=ins[n]??(n==='days'?30:'');
+function alerts(){const now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+ $('alert').replaceChildren(...cars.flatMap(c=>{const v=load('chagye_ins'+(c.id?'_'+c.id:''),null);if(!v?.date)return[];
+  const n=Math.round((Date.parse(v.date)-today)/864e5);if(n>+v.days)return[];
+  const box=el('div'),a=el(v.tel?'a':'span',c.name+' 자동차보험 '+(n<0?'만기가 '+-n+'일 지났습니다':n===0?'오늘 만기입니다':'만기 '+n+'일 전입니다')+' ('+[v.date,v.co,v.tel].filter(Boolean).join(', ')+')');
+  if(v.tel)a.href='tel:'+v.tel.replace(/[^0-9+]/g,'');
+  const b=el('button','갱신 완료');b.onclick=()=>doneIns(c,v);box.append(a,b);return[box]}));
+ for(const c of cars){const v=load('chagye_insp'+(c.id?'_'+c.id:''),null);if(!v?.date)continue;const n=Math.round((Date.parse(v.date)-today)/864e5);
+  if(n<=+v.days){const box=el('div',c.name+' 자동차검사 '+(n<0?'만료일이 '+-n+'일 지났습니다':n===0?'만료일이 오늘입니다':'만료 '+n+'일 전입니다')+' ('+v.date+')');const b=el('button','검사 완료');b.onclick=()=>doneInsp(c,v);box.append(b);$('alert').append(box)}}
+ for(const[over,title]of[[true,'교환 시기 지남'],[false,'교환 임박']]){const list=due.filter(x=>x.over===over);
+  if(list.length){const b=el('button',title+': '+list.map(x=>x.t).join(', '));b.onclick=()=>tab(1);$('alert').append(b)}}}
+let nc=null;function doneInsp(c,v){nc={c,v};$('nname').textContent=c.name+' 검사 완료';$('ndate').value='';$('ndlg').showModal()}
+$('ncancel').onclick=()=>$('ndlg').close();
+$('nform').onsubmit=e=>{e.preventDefault();const d=$('ndate').value;if(d<=nc.v.date){alert('지금 만료일('+nc.v.date+')보다 뒤의 날짜를 넣으세요.');return}
+ localStorage.setItem('chagye_insp'+(nc.c.id?'_'+nc.c.id:''),JSON.stringify({date:d,days:nc.v.days}));if(nc.c.id===cur)$('vdate').value=d;$('ndlg').close();autoBackup();alerts();$('msg').textContent='다음 검사 만료일을 저장했습니다.'};
+let rn=null;function doneIns(c,v){rn={c,v};$('rname').textContent=c.name+' 보험 갱신';$('rdate').value='';for(const n of ['co','fee','tel'])$('r'+n).value=v[n]||'';$('rdlg').showModal()}
+$('rcancel').onclick=()=>$('rdlg').close();
+$('rform').onsubmit=e=>{e.preventDefault();const d=$('rdate').value;if(d<=rn.v.date){alert('지금 만기일('+rn.v.date+')보다 뒤의 날짜를 넣으세요.');return}
+ const v={co:$('rco').value,date:d,fee:$('rfee').value,tel:$('rtel').value,days:rn.v.days};localStorage.setItem('chagye_ins'+(rn.c.id?'_'+rn.c.id:''),JSON.stringify(v));
+ if(rn.c.id===cur)for(const n of ['co','date','fee','tel','days'])$('i'+n).value=v[n];$('rdlg').close();autoBackup();alerts();$('msg').textContent='갱신한 보험 정보를 저장했습니다.'};
+const insp=load(K('insp'),{});$('vdate').value=insp.date||'';$('vdays').value=insp.days??30;
+$('vform').onsubmit=e=>{e.preventDefault();localStorage.setItem(K('insp'),JSON.stringify({date:$('vdate').value,days:$('vdays').value}));autoBackup();alerts();$('msg').textContent='검사 정보를 저장했습니다.'};
+$('iform').onsubmit=e=>{e.preventDefault();const v={};for(const n of ['co','date','fee','tel','days'])v[n]=$('i'+n).value;
+ localStorage.setItem(K('ins'),JSON.stringify(v));autoBackup();alerts();$('msg').textContent='보험 정보를 저장했습니다.'};
+alerts();document.addEventListener?.('visibilitychange',alerts);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+render();
+</script></body></html>
