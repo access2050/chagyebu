@@ -34,6 +34,8 @@ nav button{flex:1;border:0;border-radius:0;padding:16px 4px;color:var(--sub)}nav
 #with b{color:#ffe066;font-weight:400;font-size:1.45rem;padding:0 2px}
 
 nav button{font-family:system-ui,"Malgun Gothic",sans-serif;font-size:1.02rem}
+#car{display:none!important}#bkok{top:56px!important;width:auto!important}
+#carsel{max-width:100%!important}header,#list,#mlist,#alert{overflow-wrap:anywhere}
 </style></head><body>
 <div id="alert" role="alert"></div><header><button id="theme"></button><div id="bkok" hidden>✓ 백업 최신</div><div>현재 주행거리 (숫자를 눌러 수정)</div><div id="odo">0 km</div><div id="sum"></div><select id="carsel" aria-label="차량 선택" style="width:auto;max-width:60%;margin-top:6px"></select><div id="with"></div><label id="car" title="내 차 사진 넣기"><svg id="carsvg" viewBox="0 0 120 60" aria-hidden="true"><path d="M8 44V30l12-3 16-15h48l20 17 10 4v11z" fill="#dce6e8"/><path d="M38 17h20v11H27zm26 0h18l13 11H64z" fill="#16353f"/><circle cx="32" cy="45" r="9" fill="#0f1b20" stroke="#dce6e8" stroke-width="3"/><circle cx="92" cy="45" r="9" fill="#0f1b20" stroke="#dce6e8" stroke-width="3"/></svg><img id="carimg" alt="내 차 사진" hidden><span id="carname"></span><input id="carfile" type="file" accept="image/*" hidden></label>
 </header>
@@ -192,7 +194,7 @@ const showCar=u=>{if(!u)return;$('carimg').src=u;$('carimg').hidden=false;$('car
 showCar(load(K('car'),null));
 $('carfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const u='data:image/jpeg;base64,'+await shrink(f,480);localStorage.setItem(K('car'),JSON.stringify(u));showCar(u);autoBackup()}catch{$('msg').textContent='사진을 저장하지 못했습니다. 다른 사진을 선택하세요.'}};
-$('carsel').replaceChildren(...cars.map(c=>new Option([c.name,c.plate,'('+c.fuel+')'].filter(Boolean).join(' '),c.id,false,c.id===cur)));
+$('carsel').replaceChildren(...cars.map(c=>new Option([c.name,c.plate].filter(Boolean).join(' '),c.id,false,c.id===cur)));
 $('carname').append(me.name+' ',el('b',me.fuel));$('cdel').hidden=!cur;
 if(me.since){const[y,m,d]=me.since.split('-').map(Number),now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
  let years=now.getFullYear()-y;if(Date.UTC(y+years,m-1,d)>today)years--;
