@@ -151,7 +151,7 @@ $('photo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
     const r=JSON.parse(j.candidates[0].content.parts.map(p=>p.text||'').join(''));
   $('msg').textContent='읽은 값을 명세서와 비교한 뒤 저장하세요.';open(r);
  }catch(x){$('msg').textContent='읽지 못했습니다: '+x.message}};
-$('exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([data()],{type:'application/json'}));a.download='chagyebu-backup.json';a.click()};
+$('exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([data()],{type:'application/json'}));a.download='차계부_백업.json';a.click()};
 $('imp').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text()),d=Array.isArray(j)?j:j.recs;
  if(j.merge){const add=j.merge.filter(r=>!recs.some(x=>x.date===r.date&&x.km===r.km));
   if(confirm(me.name+' 차량에 '+add.length+'건을 추가할까요?')){recs.push(...add);if(j.km>load(K('km'),0))localStorage.setItem(K('km'),j.km);save();render();$('msg').textContent=add.length+'건을 가져왔습니다.'}e.target.value='';return}
@@ -166,21 +166,21 @@ const mine=()=>Object.keys(localStorage).filter(k=>k.startsWith('chagye_')&&!['c
 const data=()=>JSON.stringify({store:{...Object.fromEntries(mine().map(k=>[k,localStorage.getItem(k)])),chagye_cars:JSON.stringify(cars)}});
 const restore=st=>{mine().forEach(k=>localStorage.removeItem(k));for(const[k,v]of Object.entries(st))if(k.startsWith('chagye_'))localStorage.setItem(k,v);location.reload()};
 const filled=st=>Object.entries(st).some(([k,v])=>k.startsWith('chagye_recs')&&v!=='[]');
-const FN='chagyebu-backup.json',say=t=>$('bk').textContent=t;
+const FN='차계부_자동백업.json',say=t=>$('bk').textContent=t;
 const idb=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('chagye',1);o.onupgradeneeded=()=>o.result.createObjectStore('h');o.onerror=()=>no(o.error);
  o.onsuccess=()=>{const t=o.result.transaction('h',mode),r=fn(t.objectStore('h'));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)}});
 const sig=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return t.length+':'+h};
-const bkMark=()=>{$('bkok').hidden=!(dir&&localStorage.getItem('bk_sig')===sig(data()))};
+const bkMark=()=>{$('bkok').hidden=!(dir&&localStorage.getItem('bk_sig2')===sig(data()))};
 function autoBackup(){if(!dir)return;const h=dir;$('bkok').hidden=true;chain=chain.then(async()=>{
  const o={mode:'readwrite'};
  if(await h.queryPermission(o)!=='granted'&&await h.requestPermission(o)!=='granted')throw Error('폴더 쓰기 권한이 없습니다');
- const w=await(await h.getFileHandle(FN,{create:true})).createWritable();const t=data();await w.write(t);await w.close();localStorage.setItem('bk_sig',sig(t));bkMark();
+ const w=await(await h.getFileHandle(FN,{create:true})).createWritable();const t=data();await w.write(t);await w.close();localStorage.setItem('bk_sig2',sig(t));bkMark();
  say('자동 백업 완료: '+h.name+' 폴더, '+new Date().toLocaleString('ko-KR'));
-}).catch(e=>{const t='자동 백업 실패: '+e.message+'. 설정에서 폴더를 다시 선택하세요.';localStorage.removeItem('bk_sig');$('bkok').hidden=true;say(t);$('msg').textContent=t})}
+}).catch(e=>{const t='자동 백업 실패: '+e.message+'. 설정에서 폴더를 다시 선택하세요.';localStorage.removeItem('bk_sig2');$('bkok').hidden=true;say(t);$('msg').textContent=t})}
 $('folder').onclick=async()=>{
  if(!window.showDirectoryPicker){say('이 브라우저는 폴더 자동 저장을 지원하지 않습니다. 아래 백업 저장을 사용하세요.');return}
  try{const h=await showDirectoryPicker({mode:'readwrite'});
-  let old=null;try{old=JSON.parse(await(await(await h.getFileHandle(FN)).getFile()).text())}catch{}
+  let old=null;for(const n of[FN,'chagyebu-backup.json']){try{old=JSON.parse(await(await(await h.getFileHandle(n)).getFile()).text());break}catch{}}
   if(old?.store&&filled(old.store)&&!filled(JSON.parse(data()).store)){
    if(!confirm('이 폴더의 백업을 불러올까요?'))return;
    await idb('readwrite',st=>st.put(h,'dir')).catch(()=>{});restore(old.store);return}
