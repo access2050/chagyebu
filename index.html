@@ -36,17 +36,18 @@ nav button{flex:1;border:0;border-radius:0;padding:16px 4px;color:var(--sub)}nav
 nav button{font-family:system-ui,"Malgun Gothic",sans-serif;font-size:1.02rem}
 #car{display:none!important}#bkok{top:56px!important;width:auto!important}
 #carsel{max-width:100%!important}header,#list,#mlist,#alert{overflow-wrap:anywhere}
+nav button{padding:8px 2px!important;line-height:1.4;white-space:nowrap;font-size:min(1rem,3.8vw)!important}#plus{bottom:calc(86px + env(safe-area-inset-bottom))!important}
 </style></head><body>
 <div id="alert" role="alert"></div><header><button id="theme"></button><div id="bkok" hidden>✓ 백업 최신</div><div>현재 주행거리 (숫자를 눌러 수정)</div><div id="odo">0 km</div><div id="sum"></div><select id="carsel" aria-label="차량 선택" style="width:auto;max-width:60%;margin-top:6px"></select><div id="with"></div><label id="car" title="내 차 사진 넣기"><svg id="carsvg" viewBox="0 0 120 60" aria-hidden="true"><path d="M8 44V30l12-3 16-15h48l20 17 10 4v11z" fill="#dce6e8"/><path d="M38 17h20v11H27zm26 0h18l13 11H64z" fill="#16353f"/><circle cx="32" cy="45" r="9" fill="#0f1b20" stroke="#dce6e8" stroke-width="3"/><circle cx="92" cy="45" r="9" fill="#0f1b20" stroke="#dce6e8" stroke-width="3"/></svg><img id="carimg" alt="내 차 사진" hidden><span id="carname"></span><input id="carfile" type="file" accept="image/*" hidden></label>
 </header>
 <p id="msg" role="status"></p>
-<section id="t0"><form id="find" class="row"><input id="q" type="search" placeholder="항목, 정비소, 날짜, 메모"><button style="flex:0 0 80px">검색</button></form><div id="list"></div></section>
+<section id="t0"><details><summary>📊 연도별 정비비</summary><div id="years"></div></details><form id="find" class="row"><input id="q" type="search" placeholder="항목, 정비소, 날짜, 메모"><button style="flex:0 0 80px">검색</button></form><div id="list"></div></section>
 <section id="t1" hidden><small>주기는 참고값입니다. 항목을 누르면 수정할 수 있습니다.</small><div id="mlist"></div><div class="row"><button id="mnew">정비 항목 추가</button></div></section>
 <section id="t2" hidden>
 <details><summary>자동차검사 (현재 차량)</summary><form id="vform"><label>검사 만료일<input id="vdate" type="date"></label><label>만료 며칠 전부터 알림<input id="vdays" type="number" min="0"></label><div class="row"><button class="pri">검사 저장</button></div></form></details>
 <details><summary>자동차보험 (현재 차량)</summary><form id="iform"><label>보험회사<input id="ico"></label><label>만기일<input id="idate" type="date"></label><label>보험료(원)<input id="ifee" type="number" min="0"></label><label>전화번호<input id="itel" type="tel"></label><label>만기 며칠 전부터 알림<input id="idays" type="number" min="0"></label><div class="row"><button class="pri">보험 저장</button></div></form></details><details><summary>명세서 인식 (Gemini API 키)</summary><label>Gemini API 키<input id="key" type="password" autocomplete="off"></label><label>모델 이름<input id="model"></label><div class="row"><button class="pri" id="sok">설정 저장</button></div></details><div class="row"><button id="cadd">차량 추가</button><button id="cedit">차량 수정</button><button id="cdel">현재 차량 삭제</button></div><div class="row"><button id="folder">자동 백업 폴더 선택</button></div><p id="bk"></p><div class="row"><button id="exp">백업 저장</button><label class="btn" style="margin:0;font-size:1rem">백업 불러오기<input id="imp" type="file" accept=".json" hidden></label></div></section>
 <button id="plus" class="pri" aria-label="정비내역 추가">+</button>
-<nav><button data-t="0">🧾 정비내역</button><button data-t="1">🔧 필수정비목록</button><button data-t="2">⚙️ 설정</button></nav>
+<nav><button data-t="0">🧾<br>정비내역</button><button data-t="1">🔧<br>필수정비목록</button><button data-t="2">⚙️<br>설정</button></nav>
 <dialog id="cdlg"><form id="cform"><label>차량 이름<input id="cname" required></label><label>차량번호<input id="cplate"></label><label>출고일<input id="csince" type="date"></label><label>연료<select id="cfuel"><option>LPG</option><option>휘발유</option><option>경유</option><option>하이브리드</option><option>전기</option></select></label><div class="row"><button type="button" id="ccancel">취소</button><button class="pri">추가</button></div></form></dialog>
 <dialog id="ndlg"><form id="nform"><b id="nname"></b><label>다음 검사 만료일<input id="ndate" type="date" required></label><div class="row"><button type="button" id="ncancel">취소</button><button class="pri">저장</button></div></form></dialog>
 <dialog id="rdlg"><form id="rform"><b id="rname"></b><label>새 만기일<input id="rdate" type="date" required></label><label>보험회사<input id="rco"></label><label>보험료(원)<input id="rfee" type="number" min="0"></label><label>전화번호<input id="rtel" type="tel"></label><div class="row"><button type="button" id="rcancel">취소</button><button class="pri">저장</button></div></form></dialog>
@@ -96,14 +97,19 @@ if(me.fuel==='LPG'&&!load(K('lpg'),0)){if(!ml.some(m=>m[0]==='LPG 연료필터')
 function render(){
  recs.sort((a,b)=>b.date.localeCompare(a.date));
  $('odo').textContent=won(curKm())+' km';maint();
+ const by={};for(const r of recs){const k=r.date.slice(0,4),o=by[k]??={sum:0,n:0};o.sum+=+r.total||0;o.n++}
+ const max=Math.max(1,...Object.values(by).map(o=>o.sum)),all=Object.values(by).reduce((t,o)=>t+o.sum,0);
+ $('years').replaceChildren(...Object.keys(by).sort().reverse().map(k=>{const d=el('div'),a=el('div'),bar=el('div'),f=el('i');d.className='rec';d.style.cursor='default';
+  a.append(el('b',k+'년 ('+by[k].n+'건)'),el('b',won(by[k].sum)+'원'));bar.className='bar';f.style.width=by[k].sum/max*100+'%';f.style.background='var(--hi)';bar.append(f);d.append(a,bar);return d}),el('p','전체 합계 '+won(all)+'원'));
  const q=$('q').value.replace(/\s/g,'').toLowerCase();
  const found=recs.filter(r=>[r.date,r.shop,r.memo,...r.items.map(i=>i.name)].join('').replace(/\s/g,'').toLowerCase().includes(q));
  const y=String(new Date().getFullYear());
  $('sum').textContent=y+'년 정비비 '+won(recs.filter(r=>r.date.startsWith(y)).reduce((s,r)=>s+(+r.total||0),0))+'원';
  $('list').replaceChildren(...found.map(r=>{
   const d=el('div');d.className='rec';d.tabIndex=0;
-  const a=el('div');a.append(el('b',r.items.map(i=>i.name).join(', ')||'내역 없음'),el('b',won(r.total)+'원'));
-  d.append(a,el('small',[r.date,r.km?won(r.km)+'km':'',r.shop].filter(Boolean).join(' / ')));if(r.memo){const m=el('div',r.memo);m.style.whiteSpace='pre-wrap';d.append(m)}
+  const a=el('div');a.append(el('small',r.date),el('b',won(r.total)+'원'));a.lastChild.style.whiteSpace='nowrap';
+  const name=el('b',r.items.map(i=>i.name).join(', ')||'내역 없음');name.style.display='block';
+  d.append(a,name,el('small',[r.km?won(r.km)+'km':'',r.shop].filter(Boolean).join(' / ')));if(r.memo){const m=el('div',r.memo);m.style.whiteSpace='pre-wrap';d.append(m)}
   d.onclick=()=>open(r,r);d.onkeydown=e=>{if(e.key==='Enter')open(r,r)};return d}));
  if(!found.length)$('list').append(el('p',recs.length?'검색 결과가 없습니다.':'첫 정비 내역을 입력하거나 명세서를 촬영하세요.'));
 }
