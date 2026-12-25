@@ -51,7 +51,7 @@ nav button{padding:8px 2px!important;line-height:1.4;white-space:nowrap;font-siz
 <dialog id="cdlg"><form id="cform"><label>차량 이름<input id="cname" required></label><label>차량번호<input id="cplate"></label><label>출고일<input id="csince" type="date"></label><label>연료<select id="cfuel"><option>LPG</option><option>휘발유</option><option>경유</option><option>하이브리드</option><option>전기</option></select></label><div class="row"><button type="button" id="ccancel">취소</button><button class="pri">추가</button></div></form></dialog>
 <dialog id="ndlg"><form id="nform"><b id="nname"></b><label>다음 검사 만료일<input id="ndate" type="date" required></label><div class="row"><button type="button" id="ncancel">취소</button><button class="pri">저장</button></div></form></dialog>
 <dialog id="rdlg"><form id="rform"><b id="rname"></b><label>새 만기일<input id="rdate" type="date" required></label><label>보험회사<input id="rco"></label><label>보험료(원)<input id="rfee" type="number" min="0"></label><label>전화번호<input id="rtel" type="tel"></label><div class="row"><button type="button" id="rcancel">취소</button><button class="pri">저장</button></div></form></dialog>
-<dialog id="adlg"><div class="row"><button id="manual">직접 입력</button><label class="btn pri" style="margin:0;color:#16252b;font-size:1rem">명세서 촬영<input id="photo" type="file" accept="image/*" hidden></label></div><div class="row"><button id="aclose">닫기</button></div></dialog>
+<dialog id="adlg"><div class="row"><button id="manual">직접 입력</button><label class="btn pri" style="margin:0;color:#16252b;font-size:1rem">명세서 사진 올리기<input id="photo" type="file" accept="image/*" hidden></label></div><div class="row"><button id="aclose">닫기</button></div></dialog>
 <dialog id="dlg"><form id="form">
 <label>날짜<input id="date" type="date" required></label>
 <label>주행거리(km)<input id="km" type="number" min="0" inputmode="numeric"></label>
@@ -111,7 +111,7 @@ function render(){
   const name=el('b',r.items.map(i=>i.name).join(', ')||'내역 없음');name.style.display='block';
   d.append(a,name,el('small',[r.km?won(r.km)+'km':'',r.shop].filter(Boolean).join(' / ')));if(r.memo){const m=el('div',r.memo);m.style.whiteSpace='pre-wrap';d.append(m)}
   d.onclick=()=>open(r,r);d.onkeydown=e=>{if(e.key==='Enter')open(r,r)};return d}));
- if(!found.length)$('list').append(el('p',recs.length?'검색 결과가 없습니다.':'첫 정비 내역을 입력하거나 명세서를 촬영하세요.'));
+ if(!found.length)$('list').append(el('p',recs.length?'검색 결과가 없습니다.':'첫 정비 내역을 입력하거나 명세서 사진을 올리세요.'));
 }
 function item(i={}){const d=el('div');d.className='row';const n=el('input'),p=el('input');
  n.value=i.name||'';n.placeholder='항목';p.type='number';p.value=i.price??'';p.placeholder='금액';p.style.maxWidth='35%';
@@ -138,7 +138,7 @@ $('sok').onclick=()=>{cfg={key:$('key').value.trim(),model:$('model').value.trim
 async function ask(body){
  const models=[...new Set([cfg.model,'gemini-3.5-flash-lite','gemini-3.6-flash'])];let last;
  for(const m of models)for(let t=0;t<2;t++){
-  const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},body});
+  let res;try{res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},body,signal:AbortSignal.timeout(60000)});}catch(e){if(e.name!=='TypeError')throw e;last=Error('구글 서버에 연결하지 못했습니다. Wi-Fi와 모바일 데이터를 바꿔 다시 시도하세요.');if(t)throw last;$('msg').textContent='연결이 끊겨 다시 시도하는 중입니다…';await new Promise(r=>setTimeout(r,3000));continue}
   const j=await res.json().catch(()=>({}));if(res.ok)return j;
   last=Error(j.error?.message||res.status);
   if(res.status===404)break;
@@ -151,12 +151,13 @@ async function shrink(f,max=2000){const b=await createImageBitmap(f),s=Math.min(
 $('photo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('adlg').close();
  if(!cfg.key){$('msg').textContent='설정에서 API 키를 먼저 입력하세요.';return}
  $('msg').textContent='명세서를 읽는 중입니다…';
- try{const j=await ask(JSON.stringify({contents:[{parts:[{inline_data:{mime_type:'image/jpeg',data:await shrink(f)}},
+ let sec=0;const tm=setInterval(()=>{sec++;if(/중입니다/.test($('msg').textContent))$('msg').textContent=$('msg').textContent.replace(/( \(\d+초\))?$/,' ('+sec+'초)')},1000);
+ try{const j=await ask(JSON.stringify({contents:[{parts:[{inline_data:{mime_type:'image/jpeg',data:await shrink(f,1600)}},
   {text:'자동차 정비명세서를 읽어 JSON만 답하세요: {"date":"YYYY-MM-DD","km":숫자,"shop":"정비업체명","total":부가세 포함 총액,"items":[{"name":"작업 또는 부품","price":부품비+공임}]}. 안 보이는 값은 비우고 추측하지 마세요.'}]}],
   generationConfig:{responseMimeType:'application/json'}}));
     const r=JSON.parse(j.candidates[0].content.parts.map(p=>p.text||'').join(''));
   $('msg').textContent='읽은 값을 명세서와 비교한 뒤 저장하세요.';open(r);
- }catch(x){$('msg').textContent='읽지 못했습니다: '+x.message}};
+ }catch(x){$('msg').textContent=x.name==='TimeoutError'?'60초 동안 답이 없어 중단했습니다. 인터넷을 확인하고 다시 올려 주세요.':'읽지 못했습니다: '+x.message}finally{clearInterval(tm)}};
 $('exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([data()],{type:'application/json'}));a.download='차계부_백업.json';a.click()};
 $('imp').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text()),d=Array.isArray(j)?j:j.recs;
  if(j.merge){const add=j.merge.filter(r=>!recs.some(x=>x.date===r.date&&x.km===r.km));
