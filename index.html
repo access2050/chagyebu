@@ -37,6 +37,18 @@ nav button{font-family:system-ui,"Malgun Gothic",sans-serif;font-size:1.02rem}
 #car{display:none!important}#bkok{top:56px!important;width:auto!important}
 #carsel{max-width:100%!important}header,#list,#mlist,#alert{overflow-wrap:anywhere}
 nav button{padding:8px 2px!important;line-height:1.4;white-space:nowrap;font-size:min(1rem,3.8vw)!important}#plus{bottom:calc(86px + env(safe-area-inset-bottom))!important}
+:root{--bg:#f4f5f9;--card:#fff;--ink:#1c1e26;--sub:#6b6e7c;--deep:#c9cce0;--line:#e1e3ec;--hi:#5563e8;--ok:#23804d;--on:#fff;--tint:#e8eafd}
+:root[data-theme=dark]{--bg:#121318;--card:#1c1e26;--ink:#e8e8ee;--sub:#9395a3;--deep:#2c2f3a;--line:#2a2d37;--hi:#7f8cf8;--ok:#6cc08b;--on:#fff;--tint:#2b2f4d}
+header{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line);border-radius:22px!important}
+.rec{border:1px solid var(--line);border-left:5px solid var(--deep);border-radius:18px!important;padding:14px!important}
+button,.btn,input,select,textarea{border-radius:14px!important}
+.pri,#plus{background:var(--hi)!important;border-color:var(--hi)!important;color:var(--on)!important}
+#plus{border-radius:50%!important}
+#odo{color:var(--ink)}#theme{color:var(--ink)}
+#bkok{color:var(--ok)!important;background:#6cc08b26;border-radius:99px;padding:3px 10px}
+#with:not(:empty){background:var(--tint)!important;color:var(--ink)!important;box-shadow:none!important}#with b{color:var(--hi)!important}
+nav{background:var(--card)!important}nav button{border-radius:0!important}nav button[aria-current=page]{color:var(--hi)!important;background:var(--tint)!important;box-shadow:none!important;border-radius:20px!important}
+nav button{margin:6px 8px}
 </style></head><body>
 <div id="alert" role="alert"></div><header><button id="theme"></button><div id="bkok" hidden>✓ 백업 최신</div><div>현재 주행거리 (숫자를 눌러 수정)</div><div id="odo">0 km</div><div id="sum"></div><select id="carsel" aria-label="차량 선택" style="width:auto;max-width:60%;margin-top:6px"></select><div id="with"></div><label id="car" title="내 차 사진 넣기"><svg id="carsvg" viewBox="0 0 120 60" aria-hidden="true"><path d="M8 44V30l12-3 16-15h48l20 17 10 4v11z" fill="#dce6e8"/><path d="M38 17h20v11H27zm26 0h18l13 11H64z" fill="#16353f"/><circle cx="32" cy="45" r="9" fill="#0f1b20" stroke="#dce6e8" stroke-width="3"/><circle cx="92" cy="45" r="9" fill="#0f1b20" stroke="#dce6e8" stroke-width="3"/></svg><img id="carimg" alt="내 차 사진" hidden><span id="carname"></span><input id="carfile" type="file" accept="image/*" hidden></label>
 </header>
@@ -166,7 +178,7 @@ $('imp').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text(
  if(!Array.isArray(d)||!d.every(r=>typeof r.date==='string'&&Array.isArray(r.items)))throw 0;
  if(confirm('현재 기록을 백업 내용으로 바꿀까요?')){recs=d;if(j.m||j.iv){ml=j.m||M.map(([n,key,k,m])=>[n,key,...(j.iv[n]||[k,m])]);saveM();localStorage.setItem(K('km'),+j.km||0)}save();render()}}catch{alert('차계부 백업 파일이 아닙니다.')}e.target.value=''};
 let th=load('chagye_theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
-const paint=()=>{document.documentElement.dataset.theme=th;const b=$('theme'),t=th==='dark'?'라이트 모드로 바꾸기':'다크 모드로 바꾸기';b.textContent=th==='dark'?'☀️':'🌙';b.title=t;b.setAttribute('aria-label',t)};
+const paint=()=>{document.documentElement.dataset.theme=th;document.querySelector?.('meta[name=theme-color]')?.setAttribute('content',th==='dark'?'#121318':'#f4f5f9');const b=$('theme'),t=th==='dark'?'라이트 모드로 바꾸기':'다크 모드로 바꾸기';b.textContent=th==='dark'?'☀️':'🌙';b.title=t;b.setAttribute('aria-label',t)};
 $('theme').onclick=()=>{th=th==='dark'?'light':'dark';localStorage.setItem('chagye_theme',JSON.stringify(th));paint()};paint();
 let dir=null,chain=Promise.resolve();
 const mine=()=>Object.keys(localStorage).filter(k=>k.startsWith('chagye_')&&!['chagye_cfg','chagye_theme','chagye_cur'].includes(k));
