@@ -172,8 +172,9 @@ $('photo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
  }catch(x){$('msg').textContent=x.name==='TimeoutError'?'60초 동안 답이 없어 중단했습니다. 인터넷을 확인하고 다시 올려 주세요.':'읽지 못했습니다: '+x.message}finally{clearInterval(tm)}};
 $('exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([data()],{type:'application/json'}));a.download='차계부_백업.json';a.click()};
 $('imp').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text()),d=Array.isArray(j)?j:j.recs;
- if(j.merge){const add=j.merge.filter(r=>!recs.some(x=>x.date===r.date&&x.km===r.km));
-  if(confirm(me.name+' 차량에 '+add.length+'건을 추가할까요?')){recs.push(...add);if(j.km>load(K('km'),0))localStorage.setItem(K('km'),j.km);save();render();$('msg').textContent=add.length+'건을 가져왔습니다.'}e.target.value='';return}
+ if(j.merge){const base=j.replaceOld?recs.filter(x=>x.shop!=='마이클 이력'):recs;
+  const add=j.merge.filter(r=>!base.some(x=>(x.date===r.date&&x.km===r.km)||(r.total>0&&x.total===r.total&&x.km===r.km)));
+  if(confirm(me.name+' 차량에 '+add.length+'건을 추가할까요?')){recs=base.concat(add);if(j.km>load(K('km'),0))localStorage.setItem(K('km'),j.km);save();render();$('msg').textContent=add.length+'건을 가져왔습니다.'}e.target.value='';return}
  if(j.store){if(confirm('모든 차량의 기록을 백업 내용으로 바꿀까요?'))restore(j.store);e.target.value='';return}
  if(!Array.isArray(d)||!d.every(r=>typeof r.date==='string'&&Array.isArray(r.items)))throw 0;
  if(confirm('현재 기록을 백업 내용으로 바꿀까요?')){recs=d;if(j.m||j.iv){ml=j.m||M.map(([n,key,k,m])=>[n,key,...(j.iv[n]||[k,m])]);saveM();localStorage.setItem(K('km'),+j.km||0)}save();render()}}catch{alert('차계부 백업 파일이 아닙니다.')}e.target.value=''};
